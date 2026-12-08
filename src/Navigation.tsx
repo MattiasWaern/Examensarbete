@@ -1,5 +1,5 @@
 import { useState } from "react";
-import "./Navigation.css";
+ import "./Navigation.css";
 
 export default function Navigation() {
   const [menuOpen, setMenuOpen] = useState(false);
