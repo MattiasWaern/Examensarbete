@@ -1,0 +1,156 @@
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 85px;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #0f172a;
+  color: #f8fafc;
+}
+
+.navigation {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 75px;
+  padding: 0 8%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: rgba(15, 23, 42, 0.95);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid #334155;
+  z-index: 1000;
+}
+
+.logo {
+  color: #38bdf8;
+  font-size: 24px;
+  font-weight: bold;
+  text-decoration: none;
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 35px;
+}
+
+.nav-links a {
+  color: #cbd5e1;
+  text-decoration: none;
+  font-size: 15px;
+  transition: color 0.3s;
+}
+
+.nav-links a:hover {
+  color: #38bdf8;
+}
+
+.nav-links .contact-link {
+  background: #0284c7;
+  color: white;
+  padding: 11px 20px;
+  border-radius: 8px;
+}
+
+.nav-links .contact-link:hover {
+  background: #0369a1;
+}
+
+section {
+  min-height: 100vh;
+  padding: 120px 10%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  scroll-margin-top: 0;
+}
+
+.hero-section {
+  background: linear-gradient(135deg, #0f172a, #1e3a5f);
+}
+
+.content-section {
+  background: #172554;
+}
+
+.contact-section {
+  background: #0f172a;
+}
+
+.eyebrow {
+  color: #38bdf8;
+  text-transform: uppercase;
+  letter-spacing: 3px;
+  font-size: 12px;
+  margin-bottom: 20px;
+}
+
+h1 {
+  font-size: clamp(48px, 8vw, 90px);
+}
+
+h2 {
+  font-size: clamp(36px, 6vw, 64px);
+}
+
+section p {
+  color: #cbd5e1;
+  font-size: 18px;
+  margin-top: 20px;
+  line-height: 1.7;
+  max-width: 550px;
+}
+
+.cta-button {
+  display: inline-block;
+  width: fit-content;
+  margin-top: 30px;
+  padding: 14px 24px;
+  background: #0284c7;
+  color: white;
+  border-radius: 8px;
+  text-decoration: none;
+  transition: background 0.3s, transform 0.3s;
+}
+
+.cta-button:hover {
+  background: #0369a1;
+  transform: translateY(-3px);
+}
+
+@media (max-width: 600px) {
+  .navigation {
+    padding: 0 5%;
+  }
+
+  .logo {
+    font-size: 20px;
+  }
+
+  .nav-links {
+    gap: 15px;
+  }
+
+  .nav-links a {
+    font-size: 13px;
+  }
+
+  .nav-links .contact-link {
+    padding: 9px 12px;
+  }
+
+  section {
+    padding: 100px 7%;
+  }
+}
