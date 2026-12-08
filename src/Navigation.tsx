@@ -9,13 +9,10 @@ const LINKS = [
 
 export default function Navigation() {
   const [open, setOpen] = useState(false)
-  const [active, setActive] = useState('hem')
+  const [active, setActive] = useState(LINKS[0].id)
 
-  // Markera den sektion som just nu syns i fönstret
+  // Markera den sektion som just nu är synlig
   useEffect(() => {
-    const sections = LINKS.map((l) => document.getElementById(l.id)).filter(
-      (section): section is HTMLElement => section !== null
-    )
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
@@ -24,14 +21,19 @@ export default function Navigation() {
       },
       { rootMargin: '-40% 0px -55% 0px' }
     )
-    sections.forEach((s) => observer.observe(s))
+    LINKS.forEach(({ id }) => {
+      const el = document.getElementById(id)
+      if (el) observer.observe(el)
+    })
     return () => observer.disconnect()
   }, [])
 
-  // Stäng mobilmenyn med Escape
+  // Stäng menyn med Escape
   useEffect(() => {
     if (!open) return
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false)
+    }
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
   }, [open])
@@ -39,39 +41,37 @@ export default function Navigation() {
   return (
     <>
       <header className="nav">
-        <div className="nav__inner">
+        <nav className="nav__inner" aria-label="Huvudmeny">
           <a className="nav__brand" href="#hem" onClick={() => setOpen(false)}>
-            Min portfolio
+            Min sida
           </a>
 
           <button
             type="button"
             className="nav__toggle"
             aria-expanded={open}
-            aria-controls="nav-menu"
-            aria-label={open ? 'Stäng meny' : 'Öppna meny'}
+            aria-controls="nav-links"
             onClick={() => setOpen((o) => !o)}
           >
-            <span className="nav__bars" aria-hidden="true" />
+            <span className="nav__sr">{open ? 'Stäng meny' : 'Öppna meny'}</span>
+            <span className={`nav__burger${open ? ' is-open' : ''}`} aria-hidden="true" />
           </button>
 
-          <nav aria-label="Huvudmeny">
-            <ul id="nav-menu" className={`nav__list${open ? ' nav__list--open' : ''}`}>
-              {LINKS.map(({ id, label }) => (
-                <li key={id}>
-                  <a
-                    href={`#${id}`}
-                    className={`nav__link${active === id ? ' nav__link--active' : ''}`}
-                    aria-current={active === id ? 'true' : undefined}
-                    onClick={() => setOpen(false)}
-                  >
-                    {label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        </div>
+          <ul id="nav-links" className={`nav__links${open ? ' is-open' : ''}`}>
+            {LINKS.map(({ id, label }) => (
+              <li key={id}>
+                <a
+                  href={`#${id}`}
+                  className={`nav__link${active === id ? ' is-active' : ''}`}
+                  aria-current={active === id ? 'true' : undefined}
+                  onClick={() => setOpen(false)}
+                >
+                  {label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
       </header>
 
       <main>
