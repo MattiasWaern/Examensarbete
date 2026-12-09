@@ -9,3 +9,4 @@ Det var intressant att se att test 3 försökte vidareutveckla navigationsmenyn 
 
 Claude - Sonnet 5.5 (medium) :
 
+Alla olika försök gav mig iprincip samma resultat, vilket är konstigt
