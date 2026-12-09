@@ -1,7 +1,7 @@
-import Navigation from '../src/Navigation'
+
 
 export default function App() {
   return (
-    <Navigation/>
+    <h1></h1>
   )
 }
