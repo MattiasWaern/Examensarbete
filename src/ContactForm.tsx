@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import "./ContactForm.css";
 
 interface FormData {
@@ -42,9 +42,9 @@ export default function ContactForm() {
   };
 
   const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement>
+    event: React.ChangeEvent<HTMLInputElement>
   ) => {
-    const { name, value } = e.target;
+    const { name, value } = event.target;
 
     setFormData((prev) => ({
       ...prev,
@@ -54,10 +54,8 @@ export default function ContactForm() {
     setSuccess(false);
   };
 
-  const handleSubmit = (
-    e: React.FormEvent<HTMLFormElement>
-  ) => {
-    e.preventDefault();
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
 
     const validationErrors = validate();
     setErrors(validationErrors);
@@ -65,17 +63,15 @@ export default function ContactForm() {
     if (Object.keys(validationErrors).length === 0) {
       setSuccess(true);
       setFormData({ name: "", email: "" });
-    } else {
-      setSuccess(false);
     }
   };
 
   return (
     <div className="form-container">
-      <h2>Kontakta oss</h2>
-      <p>Fyll i formuläret så återkommer vi till dig.</p>
-
       <form noValidate onSubmit={handleSubmit}>
+        <h2>Kontakta oss</h2>
+        <p>Fyll i formuläret så återkommer vi till dig.</p>
+
         <div className="form-group">
           <label htmlFor="name">Namn</label>
           <input
@@ -84,11 +80,13 @@ export default function ContactForm() {
             type="text"
             value={formData.name}
             onChange={handleChange}
+            placeholder="Ditt namn"
             aria-invalid={!!errors.name}
             aria-describedby={errors.name ? "name-error" : undefined}
+            className={errors.name ? "input-error" : ""}
           />
           {errors.name && (
-            <span id="name-error" className="error">
+            <span id="name-error" className="error-message" role="alert">
               {errors.name}
             </span>
           )}
@@ -102,11 +100,13 @@ export default function ContactForm() {
             type="email"
             value={formData.email}
             onChange={handleChange}
+            placeholder="namn@exempel.se"
             aria-invalid={!!errors.email}
             aria-describedby={errors.email ? "email-error" : undefined}
+            className={errors.email ? "input-error" : ""}
           />
           {errors.email && (
-            <span id="email-error" className="error">
+            <span id="email-error" className="error-message" role="alert">
               {errors.email}
             </span>
           )}
@@ -115,8 +115,8 @@ export default function ContactForm() {
         <button type="submit">Skicka</button>
 
         {success && (
-          <p className="success" role="status">
-            Tack! Ditt formulär har skickats.
+          <p className="success-message" role="status">
+            Tack! Formuläret har skickats.
           </p>
         )}
       </form>

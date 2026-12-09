@@ -1,6 +1,10 @@
 
+* {
+  box-sizing: border-box;
+}
+
 .form-container {
-  max-width: 420px;
+  max-width: 450px;
   margin: 40px auto;
   padding: 30px;
   background: #ffffff;
@@ -16,6 +20,7 @@
 
 .form-container p {
   color: #666;
+  margin-bottom: 24px;
 }
 
 .form-group {
@@ -25,51 +30,53 @@
 }
 
 .form-group label {
-  margin-bottom: 7px;
-  font-weight: bold;
+  margin-bottom: 8px;
+  font-weight: 600;
   color: #333;
 }
 
 .form-group input {
-  padding: 11px;
+  padding: 12px;
   border: 1px solid #ccc;
   border-radius: 6px;
   font-size: 16px;
   outline: none;
+  transition: border-color 0.2s;
 }
 
 .form-group input:focus {
   border-color: #2563eb;
-  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
 }
 
-.form-group input[aria-invalid="true"] {
+.form-group input.input-error {
   border-color: #dc2626;
 }
 
-.error {
-  margin-top: 6px;
+.error-message {
   color: #dc2626;
   font-size: 13px;
+  margin-top: 6px;
 }
 
-button {
+.form-container button {
   width: 100%;
-  padding: 12px;
+  padding: 13px;
   background: #2563eb;
   color: white;
   border: none;
   border-radius: 6px;
   font-size: 16px;
+  font-weight: bold;
   cursor: pointer;
+  transition: background 0.2s;
 }
 
-button:hover {
+.form-container button:hover {
   background: #1d4ed8;
 }
 
-.success {
-  margin-top: 18px;
+.success-message {
+  margin-top: 20px;
   padding: 12px;
   background: #dcfce7;
   color: #166534 !important;
