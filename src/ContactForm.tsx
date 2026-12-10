@@ -5,9 +5,11 @@ import './ContactForm.css'
 type FieldName = 'name' | 'email'
 type FormValues = Record<FieldName, string>
 type FormErrors = Partial<Record<FieldName, string>>
-type TouchedFields = Partial<Record<FieldName, boolean>>
+type FormTouched = Partial<Record<FieldName, boolean>>
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
+
+const INITIAL_VALUES: FormValues = { name: '', email: '' }
 
 function validateField(field: FieldName, rawValue: string): string | undefined {
   const value = rawValue.trim()
@@ -15,8 +17,8 @@ function validateField(field: FieldName, rawValue: string): string | undefined {
   switch (field) {
     case 'name':
       if (!value) return 'Ange ditt namn.'
-      if (value.length < 2) return 'Namnet måste innehålla minst 2 tecken.'
-      if (value.length > 100) return 'Namnet får vara högst 100 tecken.'
+      if (value.length < 2) return 'Namnet måste vara minst 2 tecken.'
+      if (value.length > 50) return 'Namnet får vara högst 50 tecken.'
       return undefined
     case 'email':
       if (!value) return 'Ange din e-postadress.'
@@ -37,36 +39,36 @@ function validateAll(values: FormValues): FormErrors {
 }
 
 export default function ContactForm() {
-  const [values, setValues] = useState<FormValues>({ name: '', email: '' })
+  const [values, setValues] = useState<FormValues>(INITIAL_VALUES)
   const [errors, setErrors] = useState<FormErrors>({})
-  const [touched, setTouched] = useState<TouchedFields>({})
+  const [touched, setTouched] = useState<FormTouched>({})
   const [submitted, setSubmitted] = useState(false)
 
   const nameRef = useRef<HTMLInputElement>(null)
   const emailRef = useRef<HTMLInputElement>(null)
 
-  function handleChange(event: ChangeEvent<HTMLInputElement>) {
-    const field = event.target.name as FieldName
-    const value = event.target.value
+  const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
+    const field = e.target.name as FieldName
+    const value = e.target.value
 
     setValues((prev) => ({ ...prev, [field]: value }))
     setSubmitted(false)
 
-    // Visa fel direkt vid inmatning först när fältet har lämnats en gång,
-    // så att användaren inte möts av fel medan hen fortfarande skriver.
+    // Validera löpande först när fältet har besökts, så att
+    // användaren inte får fel medan hen fortfarande skriver första gången.
     if (touched[field]) {
       setErrors((prev) => ({ ...prev, [field]: validateField(field, value) }))
     }
   }
 
-  function handleBlur(event: FocusEvent<HTMLInputElement>) {
-    const field = event.target.name as FieldName
+  const handleBlur = (e: FocusEvent<HTMLInputElement>) => {
+    const field = e.target.name as FieldName
     setTouched((prev) => ({ ...prev, [field]: true }))
     setErrors((prev) => ({ ...prev, [field]: validateField(field, values[field]) }))
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
+  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault()
 
     const newErrors = validateAll(values)
     setErrors(newErrors)
@@ -74,33 +76,43 @@ export default function ContactForm() {
 
     if (Object.keys(newErrors).length > 0) {
       setSubmitted(false)
-      // Flytta fokus till första fältet med fel.
+      // Flytta fokus till första fältet med fel
       if (newErrors.name) nameRef.current?.focus()
       else emailRef.current?.focus()
       return
     }
 
-    // Här skulle formuläret skickas till ett API.
-    console.log('Skickar formulär:', {
+    // Här skulle man skicka datan till en server
+    console.log('Skickat:', {
       name: values.name.trim(),
       email: values.email.trim(),
     })
 
     setSubmitted(true)
-    setValues({ name: '', email: '' })
+    setValues(INITIAL_VALUES)
     setErrors({})
     setTouched({})
   }
 
+  const errorCount = Object.values(errors).filter(Boolean).length
+
   return (
-    <form className="contact-form" onSubmit={handleSubmit} noValidate>
+    <form className="contact-form" noValidate onSubmit={handleSubmit}>
+      <h2 className="contact-form__title">Kontakta oss</h2>
+
+      {errorCount > 0 && (
+        <p className="contact-form__summary" role="alert">
+          Formuläret innehåller {errorCount} fel. Rätta dem och försök igen.
+        </p>
+      )}
+
       {submitted && (
         <p className="contact-form__success" role="status">
           Tack! Ditt meddelande har skickats.
         </p>
       )}
 
-      <div className="contact-form__field">
+      <div className={`contact-form__field${errors.name ? ' contact-form__field--invalid' : ''}`}>
         <label htmlFor="name">Namn</label>
         <input
           ref={nameRef}
@@ -113,16 +125,15 @@ export default function ContactForm() {
           onBlur={handleBlur}
           aria-invalid={errors.name ? 'true' : 'false'}
           aria-describedby={errors.name ? 'name-error' : undefined}
-          className={errors.name ? 'contact-form__input--invalid' : undefined}
         />
         {errors.name && (
-          <p id="name-error" className="contact-form__error" role="alert">
+          <p id="name-error" className="contact-form__error">
             {errors.name}
           </p>
         )}
       </div>
 
-      <div className="contact-form__field">
+      <div className={`contact-form__field${errors.email ? ' contact-form__field--invalid' : ''}`}>
         <label htmlFor="email">E-post</label>
         <input
           ref={emailRef}
@@ -135,10 +146,9 @@ export default function ContactForm() {
           onBlur={handleBlur}
           aria-invalid={errors.email ? 'true' : 'false'}
           aria-describedby={errors.email ? 'email-error' : undefined}
-          className={errors.email ? 'contact-form__input--invalid' : undefined}
         />
         {errors.email && (
-          <p id="email-error" className="contact-form__error" role="alert">
+          <p id="email-error" className="contact-form__error">
             {errors.email}
           </p>
         )}

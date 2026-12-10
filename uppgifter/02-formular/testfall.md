@@ -10,3 +10,5 @@ Alla testerna liknar varandra rätt så mycket, kod & design mässigt. Men det f
 
 
 Sonnet 5.5 medium:
+
+Alla testerna liknar varandra visuellt ännu en gång, men koden är byggd på ett annorlunda sätt, Claude kodar felhantering på ett annat vis än chatgpt
