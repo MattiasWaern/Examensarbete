@@ -1,0 +1,59 @@
+
+import { useState } from 'react'
+
+const products = [
+  { id: 1, name: 'Tangentbord', inStock: true },
+  { id: 2, name: 'Webbkamera', inStock: false },
+  { id: 3, name: 'Mus', inStock: true },
+  { id: 4, name: 'Musmatta', inStock: false },
+]
+
+export default function ProductSearch() {
+  const [query, setQuery] = useState('')
+  const [onlyInStock, setOnlyInStock] = useState(false)
+
+  const results = products.filter((product) => {
+    const matchesSearch = product.name
+      .toLowerCase()
+      .includes(query.trim().toLowerCase())
+
+    const matchesStock = !onlyInStock || product.inStock
+
+    return matchesSearch && matchesStock
+  })
+
+  return (
+    <section>
+      <h1>Produkter</h1>
+
+      <label>
+        Sök produkt
+        <input
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+        />
+      </label>
+
+      <label>
+        <input
+          type="checkbox"
+          checked={onlyInStock}
+          onChange={(event) => setOnlyInStock(event.target.checked)}
+        />
+        Visa bara produkter i lager
+      </label>
+
+      <p>Antal träffar: {results.length}</p>
+
+      {results.length === 0 ? (
+        <p>Inga produkter hittades.</p>
+      ) : (
+        <ul>
+          {results.map((product) => (
+            <li key={product.id}>{product.name}</li>
+          ))}
+        </ul>
+      )}
+    </section>
+  )
+}
