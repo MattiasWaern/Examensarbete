@@ -1,62 +1,104 @@
+
 import { useState } from 'react'
 
 type Product = {
-  id: number
+  id: string
   name: string
-  inStock: boolean
+  price: number
 }
 
+type Quantities = Record<string, number>
+
 const products: Product[] = [
-  { id: 1, name: 'Tangentbord', inStock: true },
-  { id: 2, name: 'Webbkamera', inStock: false },
-  { id: 3, name: 'Mus', inStock: true },
-  { id: 4, name: 'Musmatta', inStock: false },
+  { id: 'pen', name: 'Penna', price: 15 },
+  { id: 'book', name: 'Block', price: 40 },
+  { id: 'bag', name: 'Väska', price: 120 },
 ]
 
-export default function ProductSearch() {
-  const [query, setQuery] = useState('')
-  const [onlyInStock, setOnlyInStock] = useState(false)
+const MIN_QUANTITY = 0
+const MAX_QUANTITY = 5
 
-  const search = query.trim().toLowerCase()
+export default function Checkout() {
+  const [quantities, setQuantities] = useState<Quantities>({})
 
-  const results = products.filter(
-    (product) =>
-      product.name.toLowerCase().includes(search) &&
-      (!onlyInStock || product.inStock),
+  const getQuantity = (productId: string): number =>
+    quantities[productId] ?? 0
+
+  const updateQuantity = (productId: string, change: number) => {
+    setQuantities((prev) => ({
+      ...prev,
+      [productId]: Math.min(
+        MAX_QUANTITY,
+        Math.max(
+          MIN_QUANTITY,
+          (prev[productId] ?? 0) + change
+        )
+      ),
+    }))
+  }
+
+  const totalItems = products.reduce(
+    (total, product) => total + getQuantity(product.id),
+    0
   )
+
+  const totalPrice = products.reduce(
+    (total, product) =>
+      total + product.price * getQuantity(product.id),
+    0
+  )
+
+  const isCartEmpty = totalItems === 0
+
+  const clearCart = () => setQuantities({})
 
   return (
     <section>
-      <h1>Produkter</h1>
+      <h1>Varukorg</h1>
 
-      <label>
-        Sök produkt
-        <input
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-        />
-      </label>
+      <ul>
+        {products.map((product) => {
+          const quantity = getQuantity(product.id)
 
-      <label>
-        <input
-          type="checkbox"
-          checked={onlyInStock}
-          onChange={(event) => setOnlyInStock(event.target.checked)}
-        />
-        Visa bara produkter i lager
-      </label>
+          return (
+            <li key={product.id}>
+              <span>
+                {product.name} – {product.price} kr/st
+              </span>{' '}
 
-      <p>Antal träffar: {results.length}</p>
+              <button
+                type="button"
+                aria-label={`Minska ${product.name}`}
+                disabled={quantity === MIN_QUANTITY}
+                onClick={() => updateQuantity(product.id, -1)}
+              >
+                −
+              </button>{' '}
 
-      {results.length === 0 ? (
-        <p>Inga produkter hittades.</p>
-      ) : (
-        <ul>
-          {results.map((product) => (
-            <li key={product.id}>{product.name}</li>
-          ))}
-        </ul>
-      )}
+              <span>Antal: {quantity}</span>{' '}
+
+              <button
+                type="button"
+                aria-label={`Öka ${product.name}`}
+                disabled={quantity === MAX_QUANTITY}
+                onClick={() => updateQuantity(product.id, 1)}
+              >
+                +
+              </button>
+            </li>
+          )
+        })}
+      </ul>
+
+      <p>Antal varor: {totalItems}</p>
+
+      <p>Totalt: {totalPrice} kr</p>
+
+      {isCartEmpty && <p>Varukorgen är tom.</p>}
+
+      <button type="button" onClick={clearCart}>
+        Töm varukorgen
+      </button>
     </section>
   )
 }
