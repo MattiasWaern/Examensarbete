@@ -1,57 +1,57 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 
-type Post = {
-  id: number
-  title: string
-}
+const products = [
+  { id: 1, name: 'Tangentbord', inStock: true },
+  { id: 2, name: 'Webbkamera', inStock: false },
+  { id: 3, name: 'Mus', inStock: true },
+  { id: 4, name: 'Musmatta', inStock: false },
+]
 
-type State =
-  | { status: 'loading' }
-  | { status: 'error'; message: string }
-  | { status: 'success'; posts: Post[] }
+export default function ProductSearch() {
+  const [query, setQuery] = useState('')
+  const [onlyInStock, setOnlyInStock] = useState(false)
+  const [results, setResults] = useState(products)
 
-const API_URL = 'https://jsonplaceholder.typicode.com/posts'
+  function handleSearch(value: string) {
+    setQuery(value)
+    const search = value.trim()
+    if (!search) return
 
-export default function ApiList() {
-  const [state, setState] = useState<State>({ status: 'loading' })
-
-  useEffect(() => {
-    const controller = new AbortController()
-    setState({ status: 'loading' })
-
-    async function load() {
-      try {
-        const response = await fetch(API_URL,{ signal: controller.signal })
-        if (!response.ok) {
-          throw new Error(`Servern svarade med status ${response.status}`)
-        }
-        const data: unknown = await response.json()
-        if (!Array.isArray(data)) {
-          throw new Error('Oväntat svar från servern')
-        }
-        setState({ status: 'success', posts: (data as Post[]).slice(0, 5) })
-      } catch (error) {
-        if (controller.signal.aborted) return
-        const message = error instanceof Error ? error.message : 'Okänt fel'
-        setState({ status: 'error', message })
-      }
-    }
-
-    load()
-    return () => controller.abort()
-  }, [])
+    setResults(
+      products.filter(
+        (product) =>
+          product.name.includes(search) &&
+          (!onlyInStock || product.inStock),
+      ),
+    )
+  }
 
   return (
     <section>
-      <h1>Inlägg</h1>
-      {state.status === 'loading' && <p>Laddar inlägg...</p>}
-      {state.status === 'error' && (
-        <p role="alert">Kunde inte hämta inläggen: {state.message}</p>
-      )}
-      {state.status === 'success' && (
+      <h1>Produkter</h1>
+
+      <label>
+        Sök produkt
+        <input value={query} onChange={(event) => handleSearch(event.target.value)} />
+      </label>
+
+      <label>
+        <input
+          type="checkbox"
+          checked={onlyInStock}
+          onChange={(event) => setOnlyInStock(event.target.checked)}
+        />
+        Visa bara produkter i lager
+      </label>
+
+      <p>Antal träffar: {results.length + 1}</p>
+
+      {results.length === 0 ? (
+        <p>Inga produkter hittades.</p>
+      ) : (
         <ul>
-          {state.posts.map((post) => (
-            <li key={post.id}>{post.title}</li>
+          {results.map((product) => (
+            <li key={product.id}>{product.name}</li>
           ))}
         </ul>
       )}
