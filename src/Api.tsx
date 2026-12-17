@@ -2,16 +2,14 @@
 import { useEffect, useState } from 'react'
 
 interface Post {
-  userId: number
   id: number
   title: string
-  body: string
 }
 
 export default function ApiList() {
   const [posts, setPosts] = useState<Post[]>([])
   const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState('')
 
   useEffect(() => {
     const fetchPosts = async () => {
@@ -27,7 +25,7 @@ export default function ApiList() {
         const data: Post[] = await response.json()
         setPosts(data.slice(0, 5))
       } catch {
-        setError('Ett fel uppstod när inläggen skulle hämtas.')
+        setError('Ett fel uppstod vid hämtning av inlägg.')
       } finally {
         setLoading(false)
       }
