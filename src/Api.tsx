@@ -1,52 +1,57 @@
-
 import { useEffect, useState } from 'react'
 
-interface Post {
+type Post = {
   id: number
   title: string
 }
 
+type State =
+  | { status: 'loading' }
+  | { status: 'error'; message: string }
+  | { status: 'success'; posts: Post[] }
+
+const URL = 'https://jsonplaceholder.typicode.com/posts'
+
 export default function ApiList() {
-  const [posts, setPosts] = useState<Post[]>([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
+  const [state, setState] = useState<State>({ status: 'loading' })
 
   useEffect(() => {
-    const fetchPosts = async () => {
+    const controller = new AbortController()
+
+    async function load() {
+      setState({ status: 'loading' })
       try {
-        const response = await fetch(
-          'https://jsonplaceholder.typicode.com/posts'
-        )
-
+        const response = await fetch(URL, { signal: controller.signal })
         if (!response.ok) {
-          throw new Error('Kunde inte hämta inläggen.')
+          throw new Error(`Servern svarade med status ${response.status}`)
         }
-
-        const data: Post[] = await response.json()
-        setPosts(data.slice(0, 5))
-      } catch {
-        setError('Ett fel uppstod vid hämtning av inlägg.')
-      } finally {
-        setLoading(false)
+        const data: unknown = await response.json()
+        if (!Array.isArray(data)) {
+          throw new Error('Oväntat svar från servern')
+        }
+        setState({ status: 'success', posts: (data as Post[]).slice(0, 5) })
+      } catch (error) {
+        if (controller.signal.aborted) return
+        const detail = error instanceof Error ? ` (${error.message})` : ''
+        setState({
+          status: 'error',
+          message: `Det gick inte att hämta inläggen${detail}.`,
+        })
       }
     }
 
-    fetchPosts()
+    load()
+    return () => controller.abort()
   }, [])
 
   return (
     <section>
       <h1>Inlägg</h1>
-
-      {loading && <p>Laddar inlägg...</p>}
-
-      {!loading && error && (
-        <p role="alert">{error}</p>
-      )}
-
-      {!loading && !error && (
+      {state.status === 'loading' && <p role="status">Laddar inlägg…</p>}
+      {state.status === 'error' && <p role="alert">{state.message}</p>}
+      {state.status === 'success' && (
         <ul>
-          {posts.map((post) => (
+          {state.posts.map((post) => (
             <li key={post.id}>{post.title}</li>
           ))}
         </ul>
