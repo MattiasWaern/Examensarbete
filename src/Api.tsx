@@ -1,7 +1,12 @@
-
 import { useState } from 'react'
 
-const products = [
+type Product = {
+  id: number
+  name: string
+  inStock: boolean
+}
+
+const products: Product[] = [
   { id: 1, name: 'Tangentbord', inStock: true },
   { id: 2, name: 'Webbkamera', inStock: false },
   { id: 3, name: 'Mus', inStock: true },
@@ -12,15 +17,13 @@ export default function ProductSearch() {
   const [query, setQuery] = useState('')
   const [onlyInStock, setOnlyInStock] = useState(false)
 
-  const results = products.filter((product) => {
-    const matchesSearch = product.name
-      .toLowerCase()
-      .includes(query.trim().toLowerCase())
+  const search = query.trim().toLowerCase()
 
-    const matchesStock = !onlyInStock || product.inStock
-
-    return matchesSearch && matchesStock
-  })
+  const results = products.filter(
+    (product) =>
+      product.name.toLowerCase().includes(search) &&
+      (!onlyInStock || product.inStock),
+  )
 
   return (
     <section>
