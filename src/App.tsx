@@ -1,4 +1,4 @@
-import ContactForm from "./Api"
+import ContactForm from "./Checkout"
 
 export default function App() {
   return (
