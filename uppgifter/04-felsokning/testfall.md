@@ -15,3 +15,7 @@ test 2
 
 chatgpt
 test 3
+1. Sökningen är skiftlägeskänslig
+2. Tom sökning återställer inte resultatlistan
+3. Kryssrutan uppdaterar inte produktlistan
+4. Antalet träffar är felaktigt
