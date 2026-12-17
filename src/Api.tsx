@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from 'react'
 
 interface Post {
@@ -13,7 +14,7 @@ export default function ApiList() {
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
-    async function fetchPosts() {
+    const fetchPosts = async () => {
       try {
         const response = await fetch(
           'https://jsonplaceholder.typicode.com/posts'
@@ -24,7 +25,6 @@ export default function ApiList() {
         }
 
         const data: Post[] = await response.json()
-
         setPosts(data.slice(0, 5))
       } catch {
         setError('Ett fel uppstod när inläggen skulle hämtas.')
@@ -42,7 +42,9 @@ export default function ApiList() {
 
       {loading && <p>Laddar inlägg...</p>}
 
-      {error && <p role="alert">{error}</p>}
+      {!loading && error && (
+        <p role="alert">{error}</p>
+      )}
 
       {!loading && !error && (
         <ul>
